@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "230726076671",
+    "project_id": "be-practical-17864",
+    "storage_bucket": "be-practical-17864.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:230726076671:android:ce38a8eb5c98a89afc24ca",
+        "android_client_info": {
+          "package_name": "com.example.tituapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "230726076671-9a305f08ldjs3ngn0e801ctk9cnfd9ai.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXpJe_cK_rEP_ocsokhkBOWgiw71kLebI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "230726076671-9a305f08ldjs3ngn0e801ctk9cnfd9ai.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "230726076671-uflmeot227p16lasbbpmtrrq200igd9n.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.tituapp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
