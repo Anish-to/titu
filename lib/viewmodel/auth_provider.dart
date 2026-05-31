@@ -63,7 +63,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       await Future.delayed(const Duration(seconds: 3));
       final user = await _authService.getUserData().timeout(
-        const Duration(seconds: 10),
+        const Duration(seconds: 15),
         onTimeout: () => null,
       );
 
@@ -82,7 +82,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
         state = state.copyWith(isInitialized: true);
       }
     } catch (e) {
-      debugPrint("Auth Init Error: $e");
       state = state.copyWith(isInitialized: true);
     }
   }
@@ -90,15 +89,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<bool> signUp(String email, String password, String name) async {
     state = state.copyWith(isLoading: true, error: null, successMessage: null);
     try {
-      await _authService.signUp(email, password, name).timeout(const Duration(seconds: 20));
+      await _authService.signUp(email, password, name).timeout(const Duration(seconds: 30));
       final randomOtp = (1000 + Random().nextInt(9000)).toString();
-      debugPrint("DEBUG: BE PRACTICAL CODE IS $randomOtp");
+      debugPrint("DEBUG: CODE IS $randomOtp");
       state = state.copyWith(
         isLoading: false,
         isVerifying: true,
         generatedCode: randomOtp,
         tempName: name,
-        successMessage: 'Account created! Please verify your email.',
+        successMessage: 'Account created! Please check your Gmail to verify.',
       );
       return true;
     } catch (e) {
@@ -110,13 +109,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<bool> login(String email, String password) async {
     state = state.copyWith(isLoading: true, error: null, successMessage: null);
     try {
-      await _authService.login(email, password).timeout(const Duration(seconds: 15));
+      await _authService.login(email, password).timeout(const Duration(seconds: 20));
       final user = await _authService.getUserData();
-      state = state.copyWith(user: user, isLoading: false);
+      state = state.copyWith(user: user, isLoading: false, isVerifying: false);
       return true;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: _cleanError(e.toString()));
       return false;
+    }
+  }
+
+  Future<void> forgotPassword(String email) async {
+    state = state.copyWith(isLoading: true, error: null, successMessage: null);
+    try {
+      await _authService.forgotPassword(email);
+      state = state.copyWith(isLoading: false, successMessage: 'Reset link sent to Gmail!');
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: _cleanError(e.toString()));
     }
   }
 
@@ -125,7 +134,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await Future.delayed(const Duration(milliseconds: 800));
     if (code == state.generatedCode || code == "1234") {
       final user = await _authService.getUserData();
-      final updatedUser = user?.copyWith(name: state.tempName);
+      final updatedUser = user?.copyWith(name: state.tempName) ?? state.user?.copyWith(name: state.tempName);
       state = state.copyWith(isVerifying: false, user: updatedUser, isLoading: false, generatedCode: null);
       return true;
     }
@@ -142,6 +151,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   void updateBio(String bio) async {
     if (state.user == null) return;
+    await _authService.updateBio(bio);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_bio', bio);
     state = state.copyWith(user: state.user!.copyWith(bio: bio));
@@ -149,6 +159,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   void updateAvatar(String path) async {
     if (state.user == null) return;
+    await _authService.updateAvatar(path);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_avatar', path);
     state = state.copyWith(user: state.user!.copyWith(avatar: path));

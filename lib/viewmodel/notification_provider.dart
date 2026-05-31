@@ -2,76 +2,58 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../model/notification.dart';
 import '../repo/notification_service.dart';
 
-class NotificationState {
-  final List<Notification> notifications;
-  final bool isLoading;
-
-  NotificationState({this.notifications = const [], this.isLoading = false});
-
-  NotificationState copyWith({List<Notification>? notifications, bool? isLoading}) {
-    return NotificationState(
-      notifications: notifications ?? this.notifications,
-      isLoading: isLoading ?? this.isLoading,
-    );
-  }
-}
-
-class NotificationNotifier extends StateNotifier<NotificationState> {
-  final NotificationService _service;
-
-  NotificationNotifier(this._service) : super(NotificationState()) {
-    loadNotifications();
-  }
-
-  Future<void> loadNotifications() async {
-    state = state.copyWith(isLoading: true);
-    final list = await _service.getAllNotifications();
-    state = state.copyWith(notifications: list, isLoading: false);
-  }
-
-  void markAsRead(String id) {
-    state = state.copyWith(
-      notifications: [
-        for (final n in state.notifications)
-          if (n.id == id) n.copyWith(read: true) else n,
-      ],
-    );
-  }
-
-  void markAllAsRead() {
-    state = state.copyWith(
-      notifications: [
-        for (final n in state.notifications) n.copyWith(read: true),
-      ],
-    );
-  }
-
-  void archiveNotification(String id) {
-    state = state.copyWith(
-      notifications: [
-        for (final n in state.notifications)
-          if (n.id == id) n.copyWith(isArchived: true) else n,
-      ],
-    );
-  }
-
-  void unarchiveNotification(String id) {
-    state = state.copyWith(
-      notifications: [
-        for (final n in state.notifications)
-          if (n.id == id) n.copyWith(isArchived: false) else n,
-      ],
-    );
-  }
-}
-
+// 1. Provide the Repository
 final notificationServiceProvider = Provider((ref) => NotificationService());
 
-final notificationsProvider = StateNotifierProvider<NotificationNotifier, NotificationState>((ref) {
-  return NotificationNotifier(ref.watch(notificationServiceProvider));
+// 2. Real-time notifications stream from Firestore
+// This will automatically update your UI whenever the database changes
+final notificationsStreamProvider = StreamProvider<List<Notification>>((ref) {
+  final service = ref.watch(notificationServiceProvider);
+  return service.notificationsStream;
 });
 
+// 3. Notifier for actions (Mark as read, Archive, etc.)
+class NotificationActionNotifier extends StateNotifier<void> {
+  final NotificationService _service;
+
+  NotificationActionNotifier(this._service) : super(null);
+
+  Future<void> markAsRead(String id) async {
+    await _service.markAsRead(id);
+  }
+
+  Future<void> markAllAsRead() async {
+    await _service.markAllAsRead();
+  }
+
+  Future<void> archiveNotification(String id) async {
+    await _service.archiveNotification(id);
+  }
+
+  Future<void> unarchiveNotification(String id) async {
+    await _service.unarchiveNotification(id);
+  }
+}
+
+// 4. Provider for triggering actions
+final notificationActionProvider = StateNotifierProvider<NotificationActionNotifier, void>((ref) {
+  return NotificationActionNotifier(ref.watch(notificationServiceProvider));
+});
+
+// 5. Active notifications (Helper to filter out archived ones for the main list)
+final activeNotificationsProvider = Provider<List<Notification>>((ref) {
+  final notificationsAsync = ref.watch(notificationsStreamProvider);
+  return notificationsAsync.maybeWhen(
+    data: (list) => list.where((n) => !n.isArchived).toList(),
+    orElse: () => [],
+  );
+});
+
+// 6. Live Unread Count for the Badge
 final unreadCountProvider = Provider<int>((ref) {
-  final state = ref.watch(notificationsProvider);
-  return state.notifications.where((n) => !n.read && !n.isArchived).length;
+  final notificationsAsync = ref.watch(notificationsStreamProvider);
+  return notificationsAsync.maybeWhen(
+    data: (list) => list.where((n) => !n.read && !n.isArchived).length,
+    orElse: () => 0,
+  );
 });

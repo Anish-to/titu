@@ -1,22 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/spacing.dart';
 import '../components/buttons/primary_button.dart';
 import '../components/buttons/secondary_button.dart';
 import '../model/internship.dart';
+import '../viewmodel/internship_provider.dart';
 
-class InternshipDetailScreen extends StatefulWidget {
+class InternshipDetailScreen extends ConsumerStatefulWidget {
   final Internship internship;
   const InternshipDetailScreen({super.key, required this.internship});
 
   @override
-  State<InternshipDetailScreen> createState() => _InternshipDetailScreenState();
+  ConsumerState<InternshipDetailScreen> createState() => _InternshipDetailScreenState();
 }
 
-class _InternshipDetailScreenState extends State<InternshipDetailScreen> {
+class _InternshipDetailScreenState extends ConsumerState<InternshipDetailScreen> {
   bool _isSaved = false;
+  bool _isApplying = false;
 
   @override
   void initState() {
@@ -36,6 +39,11 @@ class _InternshipDetailScreenState extends State<InternshipDetailScreen> {
             expandedHeight: 220,
             pinned: true,
             backgroundColor: AppColors.primary,
+            // FIXED: Added leading button to ensure user can go back
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+              onPressed: () => context.pop(),
+            ),
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: const BoxDecoration(
@@ -78,7 +86,8 @@ class _InternshipDetailScreenState extends State<InternshipDetailScreen> {
                           style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 10)),
                       ),
                       const Spacer(),
-                      Text(i.deadline, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+                      // NEW: Price Display
+                      Text(i.price, style: AppTextStyles.heading.copyWith(color: AppColors.secondary, fontSize: 20)),
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -102,8 +111,9 @@ class _InternshipDetailScreenState extends State<InternshipDetailScreen> {
                   
                   const SizedBox(height: 40),
                   PrimaryButton(
-                    label: 'Apply Now',
-                    onPressed: () => _showApplyConfirmation(context),
+                    label: _isApplying ? 'Processing...' : 'Apply Now',
+                    isLoading: _isApplying,
+                    onPressed: () => _handleApply(),
                   ),
                   const SizedBox(height: 12),
                   SecondaryButton(
@@ -121,35 +131,31 @@ class _InternshipDetailScreenState extends State<InternshipDetailScreen> {
     );
   }
 
-  void _showApplyConfirmation(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Submit Application?'),
-        content: Text('Do you want to send your profile to ${widget.internship.company}?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Application Submitted Successfully!'), 
-                  backgroundColor: AppColors.success,
-                  behavior: SnackBarBehavior.floating
-                )
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent, 
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))
-            ),
-            child: const Text('Confirm', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
+  Future<void> _handleApply() async {
+    setState(() => _isApplying = true);
+    try {
+      final service = ref.read(internshipServiceProvider);
+      await service.applyToInternship(widget.internship.id);
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Application Submitted Successfully! ✨'), 
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating
+          )
+        );
+        context.pop(); 
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: AppColors.error)
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isApplying = false);
+    }
   }
 }
 

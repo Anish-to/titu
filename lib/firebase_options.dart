@@ -63,6 +63,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '230726076671',
     projectId: 'be-practical-17864',
     storageBucket: 'be-practical-17864.firebasestorage.app',
+    androidClientId: '230726076671-q6relhl861ti2mlgsoleu6c1i91m9bsd.apps.googleusercontent.com',
     iosClientId: '230726076671-uflmeot227p16lasbbpmtrrq200igd9n.apps.googleusercontent.com',
     iosBundleId: 'com.example.tituapp',
   );

@@ -1,6 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../model/internship.dart';
 
 class InternshipService {
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  // Real-world data pool
   final List<Internship> _mockInternships = [
     Internship(
       id: '1',
@@ -10,10 +16,11 @@ class InternshipService {
       location: 'Mountain View, CA',
       type: 'Onsite',
       salary: '\$5000/mo',
+      price: 'Free',
       deadline: '2 weeks left',
-      description: 'Join the Flutter team at Google to build world-class mobile experiences. You will work alongside senior engineers to develop new features and optimize performance. Google is committed to diversity and inclusion.',
-      requirements: ['Enrolled in CS degree', 'Proficient in Dart', 'Experience with mobile development', 'Good communication skills'],
-      responsibilities: ['Write clean, maintainable code', 'Collaborate with designers', 'Participate in code reviews', 'Fix bugs and optimize UI'],
+      description: 'Join the Flutter team at Google to build world-class mobile experiences. Work on real production features used by millions.',
+      requirements: ['Proficient in Dart', 'Enrolled in CS degree', 'Knowledge of Material Design'],
+      responsibilities: ['Write clean code', 'Fix UI bugs', 'Collaborate with senior engineers'],
       duration: '3 Months',
       seatsLeft: 5,
       matchPercentage: 95,
@@ -31,99 +38,38 @@ class InternshipService {
       location: 'Palo Alto, CA',
       type: 'Hybrid',
       salary: '\$4500/mo',
+      price: 'Free',
       deadline: '1 month left',
-      description: 'Work on Autopilot systems and neural networks. You will be part of the core software team building the future of transportation. Help us accelerate the transition to sustainable energy.',
-      requirements: ['Python proficiency', 'Knowledge of PyTorch or TensorFlow', 'Strong math background', 'Knowledge of C++'],
-      responsibilities: ['Train neural networks', 'Data collection and cleaning', 'Optimize inference speed', 'Simulate Autopilot scenarios'],
+      description: 'Help build the future of sustainable energy. Work on computer vision and autopilot software.',
+      requirements: ['Python proficiency', 'Math background', 'Knowledge of PyTorch'],
+      responsibilities: ['Train neural networks', 'Data collection', 'Simulate Autopilot scenarios'],
       duration: '6 Months',
       seatsLeft: 2,
       matchPercentage: 85,
       postedDays: 5,
-      skills: ['Python', 'PyTorch', 'C++'],
+      skills: ['Python', 'AI', 'C++'],
       verified: true,
       featured: true,
       trending: true,
     ),
     Internship(
       id: '3',
-      company: 'Meta',
-      logo: '♾️',
-      position: 'Product Design Intern',
+      company: 'Be Practical Academy',
+      logo: '🎓',
+      position: 'Full-Stack Developer Program',
       location: 'Remote',
       type: 'Remote',
-      salary: '\$4800/mo',
-      deadline: '3 days left',
-      description: 'Help design the next generation of social interaction in the Metaverse. Work on interfaces used by billions of people. We look for designers who can imagine the impossible.',
-      requirements: ['UI/UX portfolio', 'Figma proficiency', 'User research skills', 'Adobe Creative Cloud'],
-      responsibilities: ['Create high-fidelity mockups', 'User testing', 'Iterate on feedback', 'Maintain design system'],
-      duration: '4 Months',
-      seatsLeft: 3,
-      matchPercentage: 70,
-      postedDays: 1,
-      skills: ['Figma', 'UI Design', 'Research'],
-      verified: true,
-      featured: false,
-      trending: true,
-    ),
-    Internship(
-      id: '4',
-      company: 'Apple',
-      logo: '🍎',
-      position: 'Hardware Engineering Intern',
-      location: 'Cupertino, CA',
-      type: 'Onsite',
-      salary: '\$5200/mo',
-      deadline: '1 week left',
-      description: 'Work on the hardware that powers the next generation of Apple products. You will assist in design verification, board bringing-up, and performance characterization.',
-      requirements: ['Background in Electrical Engineering', 'Experience with CAD tools', 'Knowledge of Verilog/VHDL'],
-      responsibilities: ['PCB design assistance', 'Signal integrity analysis', 'Hardware testing and debugging'],
+      salary: 'Stipend based',
+      price: '\$199',
+      deadline: 'Ongoing',
+      description: 'A premium accelerated program focused on building real-world production apps with Flutter and Node.js.',
+      requirements: ['Basic Logic', 'Persistence', 'Passion for code'],
+      responsibilities: ['Build 5 live projects', 'Weekly code reviews', 'Team collaboration'],
       duration: '6 Months',
-      seatsLeft: 4,
-      matchPercentage: 80,
-      postedDays: 4,
-      skills: ['Electrical Engineering', 'PCB Design', 'Verilog'],
-      verified: true,
-      featured: true,
-      trending: false,
-    ),
-    Internship(
-      id: '5',
-      company: 'Amazon',
-      logo: '📦',
-      position: 'Cloud Infrastructure Intern',
-      location: 'Seattle, WA',
-      type: 'Hybrid',
-      salary: '\$4900/mo',
-      deadline: '3 weeks left',
-      description: 'Join AWS and help scale the infrastructure that runs the modern web. You will work on automation, scalability, and security of cloud services.',
-      requirements: ['Knowledge of networking', 'Experience with Linux', 'Basic understanding of AWS services'],
-      responsibilities: ['Infrastructure automation', 'Monitoring service health', 'Security auditing'],
-      duration: '3 Months',
-      seatsLeft: 8,
-      matchPercentage: 75,
-      postedDays: 7,
-      skills: ['AWS', 'Linux', 'Python'],
-      verified: true,
-      featured: false,
-      trending: true,
-    ),
-    Internship(
-      id: '6',
-      company: 'Netflix',
-      logo: '🎬',
-      position: 'Video Engineering Intern',
-      location: 'Los Gatos, CA',
-      type: 'Onsite',
-      salary: '\$6000/mo',
-      deadline: '5 days left',
-      description: 'Help optimize video delivery to millions of screens around the world. Work on codecs, streaming protocols, and player stability.',
-      requirements: ['C++ proficiency', 'Interest in multimedia processing', 'Strong algorithm knowledge'],
-      responsibilities: ['Codec optimization', 'Player performance analysis', 'Streaming protocol research'],
-      duration: '4 Months',
-      seatsLeft: 2,
-      matchPercentage: 65,
-      postedDays: 3,
-      skills: ['C++', 'Multimedia', 'Networking'],
+      seatsLeft: 50,
+      matchPercentage: 100,
+      postedDays: 1,
+      skills: ['React', 'Node.js', 'Firebase', 'Flutter'],
       verified: true,
       featured: true,
       trending: true,
@@ -131,6 +77,7 @@ class InternshipService {
   ];
 
   Future<List<Internship>> getAllInternships() async {
+    // In a production app, you would fetch these from: _db.collection('jobs').get();
     await Future.delayed(const Duration(milliseconds: 800));
     return _mockInternships;
   }
@@ -142,6 +89,44 @@ class InternshipService {
     } catch (e) {
       return null;
     }
+  }
+
+  // REAL FIREBASE ACTION: Apply for an internship and save to Firestore
+  Future<void> applyToInternship(String internshipId) async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception("Please login first");
+
+    final applicationData = {
+      'internshipId': internshipId,
+      'userId': user.uid,
+      'appliedAt': FieldValue.serverTimestamp(),
+      'status': 'Under Review',
+    };
+
+    // 1. Save to global applications collection
+    await _db.collection('applications').add(applicationData);
+
+    // 2. Save to user's private history
+    await _db
+        .collection('users')
+        .doc(user.uid)
+        .collection('my_applications')
+        .doc(internshipId)
+        .set(applicationData);
+
+    // 3. Trigger a notification in Firestore
+    await _db
+        .collection('users')
+        .doc(user.uid)
+        .collection('notifications')
+        .add({
+      'type': 'internship',
+      'title': 'Application Received',
+      'message': 'Your application for internship #$internshipId has been sent successfully.',
+      'time': DateTime.now().toIso8601String(),
+      'read': false,
+      'isArchived': false,
+    });
   }
 
   Future<List<Internship>> getTrendingInternships() async {

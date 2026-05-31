@@ -27,6 +27,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  // REAL FEATURE: Forgot Password Logic
+  Future<void> _handleForgotPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your email address first.'), backgroundColor: Colors.orange),
+      );
+      return;
+    }
+
+    try {
+      await ref.read(authProvider.notifier).forgotPassword(email);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Password reset link sent to $email ✨'), backgroundColor: AppColors.success),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: AppColors.error),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
@@ -48,7 +74,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Background Glow Orbs
           Positioned(top: -100, right: -50, child: _GlowOrb(color: AppColors.accent, size: 400)),
           Positioned(bottom: -50, left: -50, child: _GlowOrb(color: AppColors.secondary, size: 350)),
 
@@ -59,32 +84,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 child: Column(
                   children: [
-                    // NEW: Premium 3D Square Logo Box
                     const _BrandLogo().animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
-
                     const SizedBox(height: AppSpacing.xl),
-                    Text(
-                      'Be Practical',
-                      style: AppTextStyles.display.copyWith(
-                        color: Colors.black,
-                        fontSize: 40,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1.5,
-                      ),
-                    ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2),
-
-                    Text(
-                      'Master skills. Get hired.',
-                      style: AppTextStyles.bodyLarge.copyWith(
-                        color: Colors.black54,
-                        letterSpacing: 0.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.2),
-
+                    Text('Be Practical', style: AppTextStyles.display.copyWith(color: Colors.black, fontSize: 40, fontWeight: FontWeight.w900)),
+                    Text('Log in to your verified account', style: AppTextStyles.bodyLarge.copyWith(color: Colors.black54)),
                     const SizedBox(height: AppSpacing.xl2),
 
-                    // Login Card
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.xl),
                       decoration: BoxDecoration(
@@ -92,11 +97,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         borderRadius: BorderRadius.circular(32),
                         border: Border.all(color: Colors.black12, width: 1.5),
                         boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 30,
-                            offset: const Offset(0, 15),
-                          )
+                          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 30, offset: const Offset(0, 15))
                         ],
                       ),
                       child: Form(
@@ -121,7 +122,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: _handleForgotPassword,
                                 child: Text(
                                   'Forgot Password?',
                                   style: AppTextStyles.label.copyWith(
@@ -195,13 +196,8 @@ class _AuthTextField extends StatefulWidget {
 
 class _AuthTextFieldState extends State<_AuthTextField> {
   late bool _obscureText;
-
   @override
-  void initState() {
-    super.initState();
-    _obscureText = widget.obscureText;
-  }
-
+  void initState() { super.initState(); _obscureText = widget.obscureText; }
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -210,11 +206,7 @@ class _AuthTextFieldState extends State<_AuthTextField> {
         Text(widget.label, style: AppTextStyles.caption.copyWith(color: Colors.black45, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
         const SizedBox(height: 8),
         Container(
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.03),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.black.withOpacity(0.05)),
-          ),
+          decoration: BoxDecoration(color: Colors.black.withOpacity(0.03), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.black.withOpacity(0.05))),
           child: TextFormField(
             controller: widget.controller,
             obscureText: _obscureText,
@@ -222,14 +214,8 @@ class _AuthTextFieldState extends State<_AuthTextField> {
             style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
             decoration: InputDecoration(
               hintText: widget.hint,
-              hintStyle: TextStyle(color: Colors.black.withOpacity(0.2)),
               prefixIcon: Icon(widget.icon, color: AppColors.secondary, size: 20),
-              suffixIcon: widget.obscureText
-                  ? IconButton(
-                icon: Icon(_obscureText ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: Colors.black38, size: 20),
-                onPressed: () => setState(() => _obscureText = !_obscureText),
-              )
-                  : null,
+              suffixIcon: widget.obscureText ? IconButton(icon: Icon(_obscureText ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: Colors.black38, size: 20), onPressed: () => setState(() => _obscureText = !_obscureText)) : null,
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             ),
@@ -246,37 +232,11 @@ class _BrandLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 120,
-      height: 120,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: LinearGradient(
-          colors: [AppColors.accent, AppColors.secondary],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.accent.withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            offset: const Offset(4, 4),
-            blurRadius: 10,
-          )
-        ],
-      ),
+      width: 110, height: 110,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: const LinearGradient(colors: [AppColors.accent, AppColors.secondary]), boxShadow: [BoxShadow(color: AppColors.accent.withOpacity(0.3), blurRadius: 30, spreadRadius: 5)]),
       child: Padding(
         padding: const EdgeInsets.all(18.0),
-        child: Image.asset(
-          'assets/images/applogo.png',
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) => const Center(
-            child: Text('BP', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)),
-          ),
-        ),
+        child: Image.asset('assets/images/applogo.png', fit: BoxFit.contain, errorBuilder: (ctx, err, stack) => const Center(child: Text('BP', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)))),
       ),
     );
   }
@@ -287,14 +247,5 @@ class _GlowOrb extends StatelessWidget {
   final double size;
   const _GlowOrb({required this.color, required this.size});
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: RadialGradient(
-        colors: [color.withOpacity(0.1), color.withOpacity(0)],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [color.withOpacity(0.1), color.withOpacity(0)])));
 }

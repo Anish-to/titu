@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/spacing.dart';
@@ -60,7 +61,6 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
                   ).animate().fadeIn().slideY(begin: 0.1),
                   const SizedBox(height: AppSpacing.xl),
                   
-                  // Premium Search Bar
                   Row(
                     children: [
                       Expanded(
@@ -94,168 +94,10 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Container(
-                        height: 56, width: 56,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: AppColors.primaryGradient),
-                          borderRadius: BorderRadius.circular(AppBorderRadius.xl),
-                          boxShadow: [
-                            BoxShadow(color: AppColors.primary.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 4))
-                          ],
-                        ),
-                        child: const Icon(Icons.tune_rounded, color: Colors.white),
-                      ),
                     ],
                   ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.1),
-                  
                   const SizedBox(height: AppSpacing.xl),
-                  
-                  // Filter Pills
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    child: Row(
-                      children: ['All', 'Featured', 'Trending', 'Remote'].map((filter) {
-                        final isSelected = activeFilter == filter.toLowerCase();
-                        return Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.md),
-                          child: GestureDetector(
-                            onTap: () {
-                              ref.read(activeFilterProvider.notifier).state = filter.toLowerCase();
-                              ref.read(searchQueryProvider.notifier).state = '';
-                              _searchController.clear();
-                            },
-                            child: AnimatedContainer(
-                              duration: 300.ms,
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                              decoration: BoxDecoration(
-                                gradient: isSelected ? const LinearGradient(colors: AppColors.accentGradient) : null,
-                                color: isSelected ? null : Colors.white,
-                                borderRadius: BorderRadius.circular(AppBorderRadius.full),
-                                border: Border.all(color: isSelected ? Colors.transparent : AppColors.border, width: 1.5),
-                                boxShadow: isSelected 
-                                  ? [BoxShadow(color: AppColors.accent.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 4))]
-                                  : [],
-                              ),
-                              child: Text(
-                                filter,
-                                style: AppTextStyles.label.copyWith(
-                                  color: isSelected ? Colors.white : AppColors.primary,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ).animate().fadeIn(delay: 200.ms),
-                  
-                  const SizedBox(height: AppSpacing.xl2),
                 ],
-              ),
-            ),
-          ),
-          
-          if (activeFilter == 'all') ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: Row(
-                  children: [
-                    const Icon(Icons.local_fire_department_rounded, color: AppColors.warning, size: 24),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text('Trending Now', style: AppTextStyles.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.black)),
-                  ],
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: trendingInternships.when(
-                data: (internships) => Container(
-                  height: 260,
-                  margin: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: internships.length,
-                    itemBuilder: (context, index) {
-                      final i = internships[index];
-                      return Container(
-                        width: 280,
-                        margin: const EdgeInsets.only(right: AppSpacing.lg),
-                        padding: const EdgeInsets.all(AppSpacing.xl),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: AppColors.primaryGradient,
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(AppBorderRadius.xl2),
-                          boxShadow: [
-                            BoxShadow(color: AppColors.primary.withOpacity(0.2), blurRadius: 20, offset: const Offset(0, 10))
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), shape: BoxShape.circle),
-                                  child: Text(i.logo, style: const TextStyle(fontSize: 24)),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(8)),
-                                  child: Text('${i.matchPercentage}% Match', style: AppTextStyles.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
-                                ),
-                              ],
-                            ),
-                            const Spacer(),
-                            Text(i.position, style: AppTextStyles.subheading.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 4),
-                            Text(i.company, style: AppTextStyles.body.copyWith(color: Colors.white.withOpacity(0.7))),
-                            const Spacer(),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    const Icon(Icons.location_on_rounded, color: AppColors.accent, size: 14),
-                                    const SizedBox(width: 4),
-                                    Text(i.location, style: AppTextStyles.caption.copyWith(color: Colors.white.withOpacity(0.7))),
-                                  ],
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                                  child: Text('View', style: AppTextStyles.label.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ).animate().scale(delay: (index * 100).ms, duration: 400.ms, curve: Curves.easeOutBack);
-                    },
-                  ),
-                ),
-                loading: () => const SizedBox(height: 260, child: LoadingWidget()),
-                error: (err, _) => Text('Error: $err'),
-              ),
-            ),
-          ],
-          
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.lg),
-              child: Text(
-                activeFilter == 'all' ? 'Recommended for you' : 'Filtered Results',
-                style: AppTextStyles.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.black),
               ),
             ),
           ),
@@ -281,8 +123,8 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
                           salary: i.salary,
                           skills: i.skills,
                           matchPercentage: i.matchPercentage,
-                          onApply: () => setState(() => i.applied = true),
-                          onBookmark: () => setState(() => i.saved = !i.saved),
+                          onApply: () => _handleApply(i.id, i.company),
+                          onBookmark: () {}, // Implement bookmark logic
                           isBookmarked: i.saved,
                         ).animate().fadeIn(delay: (index * 50).ms).slideY(begin: 0.1),
                       );
@@ -299,5 +141,27 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _handleApply(String id, String company) async {
+    try {
+      final service = ref.read(internshipServiceProvider);
+      await service.applyToInternship(id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Applied to $company! Check your inbox ✨'),
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: AppColors.error),
+        );
+      }
+    }
   }
 }

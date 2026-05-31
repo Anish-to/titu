@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "230726076671-q6relhl861ti2mlgsoleu6c1i91m9bsd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.tituapp",
+            "certificate_hash": "8ebe3b41c1d155a4b64c095fa0a5125786681d82"
+          }
+        },
+        {
           "client_id": "230726076671-9a305f08ldjs3ngn0e801ctk9cnfd9ai.apps.googleusercontent.com",
           "client_type": 3
         }

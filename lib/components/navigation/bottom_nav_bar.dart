@@ -22,11 +22,11 @@ class BottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30), // Elevated Floating Position
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // 1. NEON UNDER-GLOW (The "Awe" Factor)
+          // Neon Under-Glow
           Positioned(
             bottom: 10,
             left: 40,
@@ -36,7 +36,7 @@ class BottomNavBar extends StatelessWidget {
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.accent.withOpacity(0.3),
+                    color: AppColors.accent.withValues(alpha: 0.3),
                     blurRadius: 40,
                     spreadRadius: 10,
                   ),
@@ -45,7 +45,6 @@ class BottomNavBar extends StatelessWidget {
             ),
           ),
 
-          // 2. GLASSMORPHIC MAIN SHELL
           ClipRRect(
             borderRadius: BorderRadius.circular(35),
             child: BackdropFilter(
@@ -53,18 +52,18 @@ class BottomNavBar extends StatelessWidget {
               child: Container(
                 height: 80,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1), // Ultra-translucent
+                  color: Colors.white.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(35),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     width: 1.5,
                   ),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withOpacity(0.25),
-                      Colors.white.withOpacity(0.05),
+                      Colors.white.withValues(alpha: 0.25),
+                      Colors.white.withValues(alpha: 0.05),
                     ],
                   ),
                 ),
@@ -154,18 +153,17 @@ class _NavItem extends StatelessWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              // 3. MAGNETIC LIFT ANIMATION
               AnimatedContainer(
                 duration: 400.ms,
                 padding: EdgeInsets.all(isActive ? 12 : 8),
                 decoration: BoxDecoration(
                   gradient: isActive
-                      ? LinearGradient(colors: AppColors.accentGradient)
+                      ? const LinearGradient(colors: AppColors.accentGradient)
                       : null,
                   borderRadius: BorderRadius.circular(18),
                   boxShadow: isActive ? [
                     BoxShadow(
-                      color: AppColors.accent.withOpacity(0.4),
+                      color: AppColors.accent.withValues(alpha: 0.4),
                       blurRadius: 15,
                       offset: const Offset(0, 5),
                     )
@@ -186,7 +184,6 @@ class _NavItem extends StatelessWidget {
                     decoration: const BoxDecoration(
                       color: AppColors.error,
                       shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
                     ),
                     child: Text(
                       badge.toString(),
@@ -197,7 +194,6 @@ class _NavItem extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          // 4. SMART LABEL REVEAL
           AnimatedOpacity(
             duration: 300.ms,
             opacity: isActive ? 1 : 0,

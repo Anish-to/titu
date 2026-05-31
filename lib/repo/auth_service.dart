@@ -10,12 +10,12 @@ class AuthService {
 
   Future<void> login(String email, String password) async {
     try {
-      final credential = await _auth.signInWithEmailAndPassword(
+      await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       ).timeout(const Duration(seconds: 15));
       
-      await credential.user?.reload();
+      await _auth.currentUser?.reload();
       final user = _auth.currentUser;
 
       if (user != null && !user.emailVerified) {
@@ -27,8 +27,6 @@ class AuthService {
       }
     } on FirebaseAuthException catch (e) {
       throw _handleError(e);
-    } catch (e) {
-      throw 'Connection error. Please try again.';
     }
   }
 
@@ -47,7 +45,7 @@ class AuthService {
           'id': credential.user!.uid,
           'name': name,
           'email': email,
-          'avatar': name.substring(0, 1).toUpperCase(),
+          'avatar': '👤',
           'role': 'Student',
           'level': 1,
           'xp': 0,
@@ -64,13 +62,16 @@ class AuthService {
     }
   }
 
-  Future<void> updateDisplayName(String newName) async {
-    final user = _auth.currentUser;
-    if (user != null) {
-      await _db.collection('users').doc(user.uid).update({'name': newName});
+  // ADDED: Real Firebase Forgot Password logic
+  Future<void> forgotPassword(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw _handleError(e);
     }
   }
 
+  // UPDATED: Persistent Bio Update
   Future<void> updateBio(String bio) async {
     final user = _auth.currentUser;
     if (user != null) {
@@ -78,10 +79,18 @@ class AuthService {
     }
   }
 
+  // UPDATED: Persistent Avatar Update
   Future<void> updateAvatar(String avatarPath) async {
     final user = _auth.currentUser;
     if (user != null) {
       await _db.collection('users').doc(user.uid).update({'avatar': avatarPath});
+    }
+  }
+
+  Future<void> updateDisplayName(String name) async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await _db.collection('users').doc(user.uid).update({'name': name});
     }
   }
 
@@ -101,8 +110,8 @@ class AuthService {
         avatar: data['avatar'] ?? '👤',
         role: data['role'] ?? 'Member',
         headline: data['headline'] ?? 'Exploring',
-        bio: data['bio'] ?? 'Tell others about yourself',
-        location: data['location'] ?? 'Earth',
+        bio: data['bio'] ?? '',
+        location: data['location'] ?? 'Global',
         level: data['level'] ?? 1,
         xp: data['xp'] ?? 0,
         nextLevelXp: data['nextLevelXp'] ?? 1000,
@@ -127,10 +136,9 @@ class AuthService {
       case 'user-not-found': return 'Account does not exist. Please Sign Up.';
       case 'wrong-password': return 'Incorrect password.';
       case 'email-already-in-use': return 'This email is already registered.';
-      case 'invalid-email': return 'Invalid email format.';
       case 'weak-password': return 'Password must be at least 6 characters.';
       case 'email-not-verified': return e.message!;
-      default: return e.message ?? 'Network error occurred.';
+      default: return e.message ?? 'Authentication error.';
     }
   }
 }

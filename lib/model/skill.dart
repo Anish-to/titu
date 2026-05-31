@@ -1,9 +1,22 @@
+class Lesson {
+  final String title;
+  final String content;
+  final String codeSnippet;
+
+  Lesson({
+    required this.title,
+    required this.content,
+    this.codeSnippet = "",
+  });
+}
+
 class Skill {
   final String id;
   final String name;
   final String category;
+  final List<Lesson> lessons;
+  final double progress;
   final int level;
-  final int maxLevel;
   final int xp;
   final int maxXp;
 
@@ -11,11 +24,12 @@ class Skill {
     required this.id,
     required this.name,
     required this.category,
+    required this.lessons,
+    required this.progress,
     required this.level,
-    required this.maxLevel,
     required this.xp,
     required this.maxXp,
   });
 
-  int get progressPercentage => ((xp / maxXp) * 100).toInt();
+  int get progressPercentage => (progress * 100).toInt();
 }
